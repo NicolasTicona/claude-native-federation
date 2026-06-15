@@ -1,0 +1,4 @@
+{
+  "reactMfe1": "http://localhost:3001/remoteEntry.json",
+  "reactMfe2": "http://localhost:3002/remoteEntry.json"
+}

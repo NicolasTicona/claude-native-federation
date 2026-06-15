@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microfrontend Architecture — Angular Shell + React MFEs</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f8f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 2rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a18; }
+    }
+
+    #deck {
+      width: 100%;
+      max-width: 720px;
+      border: 0.5px solid rgba(0,0,0,0.12);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #deck { background: #242422; border-color: rgba(255,255,255,0.1); }
+    }
+
+    #dk-hd {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 0.5px solid rgba(0,0,0,0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #dk-hd { border-color: rgba(255,255,255,0.08); }
+    }
+
+    #prog-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #prog-track { background: rgba(255,255,255,0.1); }
+    }
+
+    #prog-fill {
+      height: 100%;
+      background: #7F77DD;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      width: 8.33%;
+    }
+
+    #ctr {
+      font-size: 12px;
+      color: #888;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    #sw {
+      position: relative;
+      height: 470px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 32px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide.active { display: flex; }
+
+    .stag {
+      font-size: 11px;
+      font-weight: 500;
+      color: #534AB7;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stitle {
+      font-size: 22px;
+      font-weight: 500;
+      color: #111;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .stitle { color: #f0f0ee; }
+    }
+
+    .sbody { flex: 1; min-height: 0; }
+
+    #dk-ft {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-top: 0.5px solid rgba(0,0,0,0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #dk-ft { border-color: rgba(255,255,255,0.08); }
+    }
+
+    #dk-ft button {
+      font-size: 13px;
+      padding: 5px 14px;
+      background: transparent;
+      border: 0.5px solid rgba(0,0,0,0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      color: #333;
+      font-family: inherit;
+    }
+
+    #dk-ft button:hover { background: rgba(0,0,0,0.04); }
+    #dk-ft button:disabled { opacity: 0.35; cursor: default; }
+
+    @media (prefers-color-scheme: dark) {
+      #dk-ft button { color: #ccc; border-color: rgba(255,255,255,0.15); }
+      #dk-ft button:hover { background: rgba(255,255,255,0.06); }
+    }
+
+    #sname { font-size: 12px; color: #888; }
+
+    pre[class*="language-"] {
+      margin: 0;
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      padding: 12px 14px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    code[class*="language-"] { font-size: 11.5px; }
+
+    .cgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .cc {
+      background: rgba(0,0,0,0.03);
+      border: 0.5px solid rgba(0,0,0,0.08);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .cc { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+    }
+
+    .cc h3 {
+      font-size: 13px;
+      font-weight: 500;
+      color: #111;
+      margin: 0 0 3px;
+    }
+
+    .cc p {
+      font-size: 12px;
+      color: #555;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .cc h3 { color: #e8e8e6; }
+      .cc p  { color: #aaa; }
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 11.5px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 3px;
+      padding: 1px 4px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      code { background: rgba(255,255,255,0.1); color: #e0e0de; }
+    }
+
+    pre code { background: transparent; padding: 0; font-size: inherit; }
+
+    .steps { display: flex; flex-direction: column; gap: 9px; }
+
+    .step { display: flex; align-items: flex-start; gap: 11px; }
+
+    .snum {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #EEEDFE;
+      color: #534AB7;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .scnt {
+      font-size: 13px;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .scnt { color: #ccc; }
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .clbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: #888;
+      margin-bottom: 5px;
+    }
+
+    .checklist { display: flex; flex-direction: column; gap: 7px; }
+
+    .ci {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ci { color: #ccc; }
+    }
+
+    .cico {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #E1F5EE;
+      color: #0F6E56;
+      font-size: 10px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dtable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .dtable th {
+      font-weight: 500;
+      color: #777;
+      text-align: left;
+      padding: 6px 10px;
+      border-bottom: 0.5px solid rgba(0,0,0,0.1);
+    }
+
+    .dtable td {
+      padding: 7px 10px;
+      border-bottom: 0.5px solid rgba(0,0,0,0.07);
+      color: #222;
+    }
+
+    .dtable tr:last-child td { border-bottom: none; }
+
+    @media (prefers-color-scheme: dark) {
+      .dtable th { color: #888; border-color: rgba(255,255,255,0.1); }
+      .dtable td { color: #ccc; border-color: rgba(255,255,255,0.06); }
+    }
+
+    .badge {
+      display: inline-flex;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .by { background: #E1F5EE; color: #0F6E56; }
+    .bn { background: #F1EFE8; color: #5F5E5A; }
+
+    .chips { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 0.5px solid rgba(0,0,0,0.1);
+      border-radius: 8px;
+      background: rgba(0,0,0,0.02);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .chip { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
+    }
+
+    .cdot { width: 8px; height: 8px; border-radius: 50%; }
+    .cname { font-size: 13px; font-weight: 500; color: #111; }
+    .cport { font-size: 11px; color: #888; }
+
+    @media (prefers-color-scheme: dark) {
+      .cname { color: #e8e8e6; }
+    }
+
+    .csub {
+      font-size: 13.5px;
+      color: #555;
+      line-height: 1.65;
+      max-width: 520px;
+      margin: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .csub { color: #aaa; }
+    }
+
+    .info-box {
+      padding: 11px 14px;
+      background: rgba(0,0,0,0.03);
+      border-left: 2.5px solid #7F77DD;
+      border-radius: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .info-box { background: rgba(255,255,255,0.04); }
+    }
+
+    .info-box p {
+      font-size: 12px;
+      color: #333;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .info-box p { color: #ccc; }
+    }
+
+    .body-text {
+      font-size: 13px;
+      color: #555;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .body-text { color: #aaa; }
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      margin: auto 0 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="deck">
+  <div id="dk-hd">
+    <div id="prog-track"><div id="prog-fill"></div></div>
+    <span id="ctr">1 / 12</span>
+  </div>
+
+  <div id="sw">
+
+    <!-- Slide 1: Cover -->
+    <div class="slide active">
+      <div class="stag">microfrontend architecture</div>
+      <h1 class="stitle">Angular Shell + React MFEs<br>via Native Federation</h1>
+      <p class="csub">Three independently deployable apps wired together at runtime using native ESM import maps. No Webpack. No build-time coupling between shell and remotes.</p>
+      <div class="chips" style="margin-top:4px">
+        <div class="chip">
+          <div class="cdot" style="background:#7F77DD"></div>
+          <div><div class="cname">shell/</div><div class="cport">Angular 21 · :4200</div></div>
+        </div>
+        <div class="chip">
+          <div class="cdot" style="background:#1D9E75"></div>
+          <div><div class="cname">react-mfe1/</div><div class="cport">React 18 · Header · :3001</div></div>
+        </div>
+        <div class="chip">
+          <div class="cdot" style="background:#1D9E75"></div>
+          <div><div class="cname">react-mfe2/</div><div class="cport">React 18 · Dashboard · :3002</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
+        <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border:0.5px solid rgba(127,119,221,0.35);border-radius:6px;background:rgba(127,119,221,0.06)">
+          <span style="font-size:11px;font-weight:500;color:#534AB7">shell</span>
+          <code style="font-size:11px;background:transparent;padding:0;color:#7F77DD">@angular-architects/native-federation</code>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border:0.5px solid rgba(29,158,117,0.35);border-radius:6px;background:rgba(29,158,117,0.06)">
+          <span style="font-size:11px;font-weight:500;color:#0F6E56">remotes</span>
+          <code style="font-size:11px;background:transparent;padding:0;color:#1D9E75">@softarc/native-federation-esbuild</code>
+        </div>
+      </div>
+      <p class="hint">Use ← → arrow keys or buttons to navigate</p>
+    </div>
+
+    <!-- Slide 2: Architecture diagram -->
+    <div class="slide">
+      <div class="stag">overview</div>
+      <h2 class="stitle">How the apps connect</h2>
+      <div class="sbody">
+        <svg viewBox="0 0 560 295" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+          <rect x="180" y="8" width="200" height="54" rx="7" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+          <text x="280" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="500" fill="#3C3489">shell/ :4200</text>
+          <text x="280" y="48" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#534AB7">Angular 21 · initFederation()</text>
+
+          <rect x="215" y="106" width="130" height="34" rx="5" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+          <text x="280" y="123" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="500" fill="#444441">federation.manifest.json</text>
+          <text x="280" y="136" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#888780">remote URL registry</text>
+
+          <rect x="30" y="210" width="185" height="58" rx="7" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="0.5"/>
+          <text x="122" y="232" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="500" fill="#085041">react-mfe1/ :3001</text>
+          <text x="122" y="247" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">exposes ./HeaderElement</text>
+          <text x="122" y="261" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">registers &lt;react-header&gt;</text>
+
+          <rect x="345" y="210" width="185" height="58" rx="7" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="0.5"/>
+          <text x="437" y="232" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="500" fill="#085041">react-mfe2/ :3002</text>
+          <text x="437" y="247" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">exposes ./DashboardElement</text>
+          <text x="437" y="261" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0F6E56">registers &lt;react-dashboard&gt;</text>
+
+          <line x1="280" y1="62" x2="280" y2="106" stroke="#AFA9EC" stroke-width="1" stroke-dasharray="4,3"/>
+          <polygon points="280,106 276,98 284,98" fill="#AFA9EC"/>
+
+          <line x1="235" y1="140" x2="155" y2="210" stroke="#5DCAA5" stroke-width="1" stroke-dasharray="4,3"/>
+          <polygon points="155,210 150,202 159,202" fill="#5DCAA5"/>
+
+          <line x1="325" y1="140" x2="405" y2="210" stroke="#5DCAA5" stroke-width="1" stroke-dasharray="4,3"/>
+          <polygon points="405,210 400,202 409,202" fill="#5DCAA5"/>
+
+          <line x1="380" y1="62" x2="437" y2="210" stroke="#D4537E" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="425" y="148" font-family="sans-serif" font-size="9.5" fill="#993556">CustomEvent</text>
+          <text x="425" y="161" font-family="sans-serif" font-size="9.5" fill="#993556">mfe:user:login</text>
+
+          <line x1="30" y1="288" x2="52" y2="288" stroke="#AFA9EC" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="56" y="292" font-family="sans-serif" font-size="10" fill="#888780">fetch</text>
+          <line x1="90" y1="288" x2="112" y2="288" stroke="#D4537E" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="116" y="292" font-family="sans-serif" font-size="10" fill="#888780">event</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Slide 3: Concepts -->
+    <div class="slide">
+      <div class="stag">concepts</div>
+      <h2 class="stitle">Native Federation ≠ Webpack Module Federation</h2>
+      <div class="cgrid">
+        <div class="cc">
+          <h3>Native ESM</h3>
+          <p>Modules loaded with browser-native <code>import()</code>. No Webpack container runtime. No shared scope object.</p>
+        </div>
+        <div class="cc">
+          <h3>Import maps</h3>
+          <p>Bare specifiers (e.g. <code>react</code>) resolve to hashed bundle URLs. Shell polyfills via <code>es-module-shims</code>.</p>
+        </div>
+        <div class="cc">
+          <h3>remoteEntry.json</h3>
+          <p>JSON metadata per app: name, shared dep versions, exposed module key → filename map. Not a JS container.</p>
+        </div>
+        <div class="cc">
+          <h3>Runtime discovery</h3>
+          <p><code>federation.manifest.json</code> lists remote URLs. Fetched at boot — not baked into the shell build.</p>
+        </div>
+      </div>
+      <div class="info-box">
+        <p>Swap <code>federation.manifest.json</code> per environment (dev / staging / prod) to point at different remote URLs — without rebuilding the shell.</p>
+      </div>
+    </div>
+
+    <!-- Slide 4: Boot sequence -->
+    <div class="slide">
+      <div class="stag">bootstrap</div>
+      <h2 class="stitle">What happens when the shell loads</h2>
+      <div class="steps">
+        <div class="step"><div class="snum">1</div><div class="scnt"><strong>Browser loads shell bundle.</strong> <code>main.ts</code> runs before Angular boots.</div></div>
+        <div class="step"><div class="snum">2</div><div class="scnt"><strong>Fetch manifest.</strong> <code>initFederation('/assets/federation.manifest.json')</code> → gets each remote's URL.</div></div>
+        <div class="step"><div class="snum">3</div><div class="scnt"><strong>Fetch each remoteEntry.json.</strong> Collects shared dep versions and exposed module filenames.</div></div>
+        <div class="step"><div class="snum">4</div><div class="scnt"><strong>Inject merged import map.</strong> One <code>&lt;script type="importmap"&gt;</code> in the DOM covering all apps.</div></div>
+        <div class="step"><div class="snum">5</div><div class="scnt"><strong>Angular boots.</strong> <code>main.ts</code> dynamically imports <code>bootstrap.ts</code> → <code>bootstrapApplication(App, appConfig)</code>.</div></div>
+        <div class="step"><div class="snum">6</div><div class="scnt"><strong>User navigates to MFE route.</strong> <code>loadRemoteModule()</code> imports exposed chunk. Web Component registers. Angular wrapper mounts.</div></div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Shell routing -->
+    <div class="slide">
+      <div class="stag">shell / routing</div>
+      <h2 class="stitle">Two-step lazy load per MFE route</h2>
+      <p class="body-text">Step 1: federation imports remote chunk (side effect registers Web Component). Step 2: Angular loads local wrapper.</p>
+      <pre><code class="language-typescript">// shell/src/app/app.routes.ts
+{
+  path: 'header',
+  loadComponent: () =>
+    loadRemoteModule('reactMfe1', './HeaderElement')
+      .then(() => import('./header-wrapper/header-wrapper'))
+      .then(m => m.HeaderWrapper),
+},
+{
+  path: 'dashboard',
+  loadComponent: () =>
+    loadRemoteModule('reactMfe2', './DashboardElement')
+      .then(() => import('./dashboard-wrapper/dashboard-wrapper'))
+      .then(m => m.DashboardWrapper),
+},</code></pre>
+      <p style="font-size:12px;color:#888;margin:0">Remote module is never used as an Angular component directly. The wrapper is always a separate, shell-owned component.</p>
+    </div>
+
+    <!-- Slide 6: Remote federation config -->
+    <div class="slide">
+      <div class="stag">react mfes / federation config</div>
+      <h2 class="stitle">Remote federation config</h2>
+      <p class="body-text">Each React MFE declares its identity, what it exposes, and which deps to share. <code>withNativeFederation</code> provides required defaults — do not pass a raw object.</p>
+      <pre><code class="language-typescript">// react-mfe1/federation.config.js
+import { withNativeFederation, share } from "@softarc/native-federation/config";
+
+export default withNativeFederation({
+  name: "reactMfe1",
+
+  exposes: {
+    "./HeaderElement": { file: "./src/HeaderElement.tsx" },
+  },
+
+  shared: {
+    ...share({
+      react:              { singleton: true, strictVersion: false, requiredVersion: "^18.0.0" },
+      "react-dom":        { singleton: true, strictVersion: false, requiredVersion: "^18.0.0" },
+      "react-dom/client": { singleton: true, strictVersion: false, requiredVersion: "^18.0.0" },
+    }),
+  },
+
+  features: { ignoreUnusedDeps: false },
+});</code></pre>
+      <p style="font-size:12px;color:#888;margin:0">The expose key (<code>./HeaderElement</code>) is the second argument to <code>loadRemoteModule()</code> in the shell routes.</p>
+    </div>
+
+    <!-- Slide 7: Web Component bridge -->
+    <div class="slide">
+      <div class="stag">react mfes / integration layer</div>
+      <h2 class="stitle">React wrapped in a Custom Element</h2>
+      <pre><code class="language-typescript">// react-mfe1/src/HeaderElement.tsx
+class HeaderElement extends HTMLElement {
+  static get observedAttributes() {
+    return ["username", "theme"];
+  }
+  connectedCallback() {
+    const mount = document.createElement("div");
+    this.appendChild(mount);
+    this._root = ReactDOM.createRoot(mount);
+    this._render();
+  }
+  attributeChangedCallback() { this._render(); }
+  disconnectedCallback()     { this._root?.unmount(); }
+
+  private _render() {
+    const username = this.getAttribute("username") ?? undefined;
+    const theme = this.getAttribute("theme") as "light" | "dark";
+    this._root?.render(&lt;Header username={username} theme={theme} /&gt;);
+  }
+}
+if (!customElements.get("react-header")) {
+  customElements.define("react-header", HeaderElement);
+}</code></pre>
+    </div>
+
+    <!-- Slide 7: Shared deps -->
+    <div class="slide">
+      <div class="stag">architecture decision</div>
+      <h2 class="stitle">Shared dependency strategy</h2>
+      <table class="dtable">
+        <thead>
+          <tr>
+            <th>Dependency</th>
+            <th>Shell</th>
+            <th>React MFEs</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>@angular/*</code>, <code>rxjs</code></td>
+            <td><span class="badge by">✓ shared</span></td>
+            <td><span class="badge bn">— no</span></td>
+            <td>Shell-only; Angular ecosystem</td>
+          </tr>
+          <tr>
+            <td><code>react</code>, <code>react-dom</code></td>
+            <td><span class="badge bn">— no</span></td>
+            <td><span class="badge by">✓ singleton</span></td>
+            <td>Each MFE owns its React copy</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box" style="margin-top:14px">
+        <p><strong>Why React is excluded from the shell:</strong> If React were in the shell's shared config, the import map deduplicates it across Angular and React apps — causing double-mount issues and version conflicts. Each React MFE bundles its own React with <code>singleton: true</code> scoped to that remote only.</p>
+      </div>
+    </div>
+
+    <!-- Slide 9: Build artifacts -->
+    <div class="slide">
+      <div class="stag">react mfes / build output</div>
+      <h2 class="stitle">Build artifacts reference</h2>
+      <p class="body-text">After <code>node serve.mjs</code> (or <code>npm run dev:fed</code>), each app's <code>dist/</code> contains:</p>
+      <table class="dtable" style="margin-top:4px">
+        <thead>
+          <tr><th>File</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>remoteEntry.json</code></td>
+            <td>Federation metadata: app name, shared dep list, exposed module keys → output filenames</td>
+          </tr>
+          <tr>
+            <td><code>importmap.json</code></td>
+            <td>Maps bare module specifiers (e.g. <code>react</code>) to hashed bundle URLs</td>
+          </tr>
+          <tr>
+            <td><code>HeaderElement.js</code> / <code>DashboardElement.js</code></td>
+            <td>Exposed entry chunks — executing them registers the Web Component as a side effect</td>
+          </tr>
+          <tr>
+            <td><code>react.*.js</code>, <code>react_dom.*.js</code></td>
+            <td>Per-remote shared React bundles (not shared with shell)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box" style="margin-top:12px">
+        <p>The shell's <code>remoteEntry.json</code> has an empty <code>exposes</code> array — it is a pure host. Only remotes expose modules.</p>
+      </div>
+    </div>
+
+    <!-- Slide 10: EventBus -->
+    <div class="slide">
+      <div class="stag">cross-mfe communication</div>
+      <h2 class="stitle">EventBus via native CustomEvent</h2>
+      <div class="two-col">
+        <div>
+          <div class="clbl">Shell emits — app.ts</div>
+          <pre><code class="language-typescript">window.dispatchEvent(
+  new CustomEvent(
+    'mfe:user:login',
+    {
+      detail: { id: 42, name: 'Alice' },
+      bubbles: true,
+    }
+  )
+);</code></pre>
+        </div>
+        <div>
+          <div class="clbl">Dashboard listens — Dashboard.tsx</div>
+          <pre><code class="language-typescript">useEffect(() => {
+  const h = (e: Event) =>
+    setUser(
+      (e as CustomEvent&lt;User&gt;).detail
+    );
+  window.addEventListener(
+    'mfe:user:login', h
+  );
+  return () =>
+    window.removeEventListener(
+      'mfe:user:login', h
+    );
+}, []);</code></pre>
+        </div>
+      </div>
+      <p class="body-text" style="margin-top:6px">Works because shell and remotes share the same browser <code>window</code> context. No shared npm package needed.</p>
+    </div>
+
+    <!-- Slide 9: New MFE checklist -->
+    <div class="slide">
+      <div class="stag">extensibility</div>
+      <h2 class="stitle">Adding a new MFE — checklist</h2>
+      <div class="checklist">
+        <div class="ci"><div class="cico">1</div><div>Create app with <code>federation.config.js</code> — define <code>name</code>, <code>exposes</code>, and <code>shared</code> React deps.</div></div>
+        <div class="ci"><div class="cico">2</div><div>Wrap UI in a Web Component (<code>*Element.tsx</code>) — call <code>customElements.define()</code> in module body as side effect.</div></div>
+        <div class="ci"><div class="cico">3</div><div>Add dev server — copy <code>serve.mjs</code>, update the port constant, add <code>"dev:fed": "node serve.mjs --watch"</code> to <code>package.json</code>.</div></div>
+        <div class="ci"><div class="cico">4</div><div>Register in manifest — add entry to <code>shell/public/assets/federation.manifest.json</code> pointing to the remote's <code>remoteEntry.json</code> URL.</div></div>
+        <div class="ci"><div class="cico">5</div><div>Add shell route — <code>loadRemoteModule('&lt;name&gt;', './Exposed')</code> then wrapper import in <code>app.routes.ts</code>.</div></div>
+        <div class="ci"><div class="cico">6</div><div>Create Angular wrapper — standalone component with <code>CUSTOM_ELEMENTS_SCHEMA</code>, renders the custom element tag.</div></div>
+      </div>
+      <div class="info-box" style="margin-top:10px">
+        <p><strong>Critical:</strong> remote <code>name</code> in <code>federation.config.js</code>, manifest key, and first arg to <code>loadRemoteModule()</code> must all match exactly.</p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Further reading -->
+    <div class="slide">
+      <div class="stag">resources</div>
+      <h2 class="stitle">Further reading</h2>
+      <p class="body-text">Official packages powering this setup:</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+        <a href="https://www.npmjs.com/package/@angular-architects/native-federation" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border:0.5px solid rgba(127,119,221,0.3);border-radius:10px;background:rgba(127,119,221,0.04)">
+            <div style="width:36px;height:36px;border-radius:8px;background:#EEEDFE;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:500;color:#534AB7;margin-bottom:3px">@angular-architects/native-federation</div>
+              <div style="font-size:12px;color:#888;line-height:1.5">Angular shell integration — <code>initFederation()</code>, <code>loadRemoteModule()</code>, Angular builder, host/remote schematics</div>
+            </div>
+          </div>
+        </a>
+        <a href="https://www.npmjs.com/package/@softarc/native-federation-esbuild" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border:0.5px solid rgba(29,158,117,0.3);border-radius:10px;background:rgba(29,158,117,0.04)">
+            <div style="width:36px;height:36px;border-radius:8px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:500;color:#0F6E56;margin-bottom:3px">@softarc/native-federation-esbuild</div>
+              <div style="font-size:12px;color:#888;line-height:1.5">React / non-Angular remote builds — <code>runEsBuildBuilder()</code>, <code>reactFrameworkPlugin</code>, esbuild adapter for federation artifacts</div>
+            </div>
+          </div>
+        </a>
+        <a href="https://www.npmjs.com/package/@softarc/native-federation" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;background:rgba(0,0,0,0.02)">
+            <div style="width:36px;height:36px;border-radius:8px;background:#F1EFE8;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5E5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:500;color:#444441;margin-bottom:3px">@softarc/native-federation</div>
+              <div style="font-size:12px;color:#888;line-height:1.5">Core runtime — <code>withNativeFederation()</code>, <code>share()</code>, <code>shareAll()</code> config helpers used in all federation configs</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /sw -->
+
+  <div id="dk-ft">
+    <button id="btn-prev" onclick="mv(-1)" disabled>← prev</button>
+    <span id="sname">Introduction</span>
+    <button id="btn-next" onclick="mv(1)">next →</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+<script>
+const TITLES = [
+  'Introduction',
+  'Architecture overview',
+  'Native Federation concepts',
+  'Boot sequence',
+  'Shell routing pattern',
+  'Remote federation config',
+  'Web Component bridge',
+  'Shared dependency strategy',
+  'Build artifacts reference',
+  'EventBus communication',
+  'Adding a new MFE',
+  'Further reading',
+];
+
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+let cur = 0;
+
+function go(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(N - 1, n));
+  slides[cur].classList.add('active');
+  document.getElementById('ctr').textContent = (cur + 1) + ' / ' + N;
+  document.getElementById('prog-fill').style.width = ((cur + 1) / N * 100) + '%';
+  document.getElementById('sname').textContent = TITLES[cur];
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = cur === N - 1;
+  if (window.Prism) Prism.highlightAll();
+}
+
+function mv(d) { go(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') mv(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   mv(-1);
+});
+
+if (window.Prism) Prism.highlightAll();
+</script>
+</body>
+</html>
